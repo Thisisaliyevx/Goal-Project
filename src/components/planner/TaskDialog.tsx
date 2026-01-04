@@ -37,9 +37,10 @@ interface TaskDialogProps {
   milestoneId: string;
   onSubmit: (data: any) => void;
   loading?: boolean;
+  prefilledDate?: Date | null;
 }
 
-export function TaskDialog({ open, onOpenChange, task, milestoneId, onSubmit, loading }: TaskDialogProps) {
+export function TaskDialog({ open, onOpenChange, task, milestoneId, onSubmit, loading, prefilledDate }: TaskDialogProps) {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [priority, setPriority] = useState('0');
@@ -68,14 +69,14 @@ export function TaskDialog({ open, onOpenChange, task, milestoneId, onSubmit, lo
       setContent('');
       setPriority('0');
       setStatus('TODO');
-      setDueDate(undefined);
+      setDueDate(prefilledDate || undefined);
       setStartTime('');
       setEndTime('');
       setAllDay(false);
       setRecurrencePattern('NONE');
       setRecurrenceEndDate(undefined);
     }
-  }, [task, open]);
+  }, [task, open, prefilledDate]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

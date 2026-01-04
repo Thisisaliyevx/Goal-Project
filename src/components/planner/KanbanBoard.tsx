@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DndContext, DragEndEvent, DragOverlay, DragStartEvent, closestCorners } from '@dnd-kit/core';
+import { DndContext, DragEndEvent, DragOverlay, DragStartEvent, closestCorners, useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -10,6 +10,7 @@ import { TaskCard } from './TaskCard';
 import { TaskDialog } from './TaskDialog';
 import { DeleteConfirmDialog } from './DeleteConfirmDialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 type Status = 'TODO' | 'IN_PROGRESS' | 'DONE';
 
@@ -33,6 +34,18 @@ function SortableTask({ task, onEdit, onDelete, onMarkDone }: any) {
   return (
     <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
       <TaskCard task={task} onEdit={onEdit} onDelete={onDelete} onMarkDone={onMarkDone} />
+    </div>
+  );
+}
+
+function DroppableColumn({ id, children }: { id: Status; children: React.ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({
+    id,
+  });
+
+  return (
+    <div ref={setNodeRef} className={cn('h-full', isOver && 'ring-2 ring-primary ring-offset-2')}>
+      {children}
     </div>
   );
 }
@@ -146,41 +159,42 @@ export function KanbanBoard() {
             const columnTasks = filteredTasks.filter((t) => t.status === column.id);
 
             return (
-              <SortableContext
-                key={column.id}
-                id={column.id}
-                items={columnTasks.map((t) => t.id)}
-                strategy={verticalListSortingStrategy}
-              >
-                <Card>
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-base font-medium">{column.title}</CardTitle>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-muted-foreground">{columnTasks.length}</span>
-                        <div className={`h-2 w-2 rounded-full ${column.color}`} />
+              <DroppableColumn key={column.id} id={column.id}>
+                <SortableContext
+                  id={column.id}
+                  items={columnTasks.map((t) => t.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <Card className="h-full">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-base font-medium">{column.title}</CardTitle>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-muted-foreground">{columnTasks.length}</span>
+                          <div className={`h-2 w-2 rounded-full ${column.color}`} />
+                        </div>
                       </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-2">
-                    {columnTasks.length === 0 ? (
-                      <p className="py-8 text-center text-sm text-muted-foreground">
-                        No tasks
-                      </p>
-                    ) : (
-                      columnTasks.map((task) => (
-                        <SortableTask
-                          key={task.id}
-                          task={task}
-                          onEdit={() => setEditingTask(task)}
-                          onDelete={() => setDeletingTask(task)}
-                          onMarkDone={() => handleMarkTaskDone(task)}
-                        />
-                      ))
-                    )}
-                  </CardContent>
-                </Card>
-              </SortableContext>
+                    </CardHeader>
+                    <CardContent className="space-y-2 min-h-[200px]">
+                      {columnTasks.length === 0 ? (
+                        <p className="py-8 text-center text-sm text-muted-foreground">
+                          No tasks
+                        </p>
+                      ) : (
+                        columnTasks.map((task) => (
+                          <SortableTask
+                            key={task.id}
+                            task={task}
+                            onEdit={() => setEditingTask(task)}
+                            onDelete={() => setDeletingTask(task)}
+                            onMarkDone={() => handleMarkTaskDone(task)}
+                          />
+                        ))
+                      )}
+                    </CardContent>
+                  </Card>
+                </SortableContext>
+              </DroppableColumn>
             );
           })}
         </div>

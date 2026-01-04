@@ -70,7 +70,13 @@ export default function CalendarPage() {
   };
 
   const handleCreateTask = (data: any) => {
-    createTask.mutate(data, {
+    const taskData = { ...data };
+
+    if (selectedDate && !data.due_date) {
+      taskData.due_date = format(selectedDate, 'yyyy-MM-dd');
+    }
+
+    createTask.mutate(taskData, {
       onSuccess: () => {
         setTaskDialogOpen(false);
         setSelectedDate(null);
@@ -220,6 +226,7 @@ export default function CalendarPage() {
           milestoneId={milestones[0]?.id || ''}
           onSubmit={handleCreateTask}
           loading={createTask.isPending}
+          prefilledDate={selectedDate}
         />
       )}
 
