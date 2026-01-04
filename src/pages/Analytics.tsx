@@ -1,0 +1,16 @@
+import { BarChart3 } from 'lucide-react';
+
+export default function AnalyticsPage() {
+  return (
+    <div className="flex flex-col items-center justify-center py-20">
+      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-muted">
+        <BarChart3 className="h-10 w-10 text-muted-foreground" />
+      </div>
+      <h2 className="mt-6 text-2xl font-bold">Analytics</h2>
+      <p className="mt-2 text-center text-muted-foreground">
+        Track your productivity metrics and insights.<br />
+        Coming soon in the next update.
+      </p>
+    </div>
+  );
+}
