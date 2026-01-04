@@ -48,6 +48,8 @@ export default function Auth() {
         if (error) {
           if (error.message.includes('Invalid login credentials')) {
             toast.error('Invalid email or password');
+          } else if (error.message.includes('Email not confirmed')) {
+            toast.error('Please confirm your email address before logging in. Check your inbox (and spam) for the confirmation link.');
           } else {
             toast.error(error.message);
           }
